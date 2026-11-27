@@ -1,3 +1,5 @@
+package Trixit;
+
 public class Score {
     private int currentPoints;
     private int maxHistorialScore;

@@ -1,3 +1,5 @@
+package Trixit;
+
 public class DifficultyLevel {
     private String name;
     private int requiredPoints;

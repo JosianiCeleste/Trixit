@@ -1,6 +1,13 @@
-public class Card {
+package Trixit;
+
+abstract class Card {
     private String name;
     private String description;
+
+    public Card(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
 
     //region Getters e Setters
     public String getName() {
