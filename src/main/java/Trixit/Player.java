@@ -9,13 +9,26 @@ public class Player {
     private List<Card> hand = new ArrayList<>();
     private Score score = new Score();
 
+    public Player(String name, int position, List<Card> hand, Score score) {
+        this.name = name;
+        this.position = position;
+        this.hand = hand;
+        this.score = score;
+    }
+
     //region Getters e Setters
     public String getName() {
         return name;
     }
 
     public void setName(String name) {
-        this.name = name;
+        if(name==null)
+        {
+            throw new IllegalArgumentException("Please add a valid name");
+        }
+        else{
+            this.name = name;
+        }
     }
 
     public int getPosition() {

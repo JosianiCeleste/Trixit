@@ -14,6 +14,16 @@ public abstract class Tile {
         this.symbol = symbol;
         this.label = label;
     }
+    private final boolean [] open= new boolean[6];
+    public boolean isOpen(int direction)
+    {
+        return open[direction];
+    }
+
+    public void setOpen(int direction, boolean value)
+    {
+        open[direction]=value;
+    }
 
     //region Getters e Setters
     public int getId() {

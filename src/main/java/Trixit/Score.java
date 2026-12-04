@@ -2,7 +2,6 @@ package Trixit;
 
 public class Score {
     private int currentPoints;
-    private int maxHistorialScore;
 
     //region Getters e Setters
     public int getCurrentPoints() {
@@ -11,14 +10,6 @@ public class Score {
 
     public void setCurrentPoints(int currentPoints) {
         this.currentPoints = currentPoints;
-    }
-
-    public int getMaxHistorialScore() {
-        return maxHistorialScore;
-    }
-
-    public void setMaxHistorialScore(int maxHistorialScore) {
-        this.maxHistorialScore = maxHistorialScore;
     }
     //endregion
 

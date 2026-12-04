@@ -13,7 +13,7 @@ public class Game {
     private List<Player>player;
     private Player currentPlayer;
     private boolean finished;
-
+    private GameMode gameMode;
     //region Getters e Setters
     public Board getBoard() {
         return board;
