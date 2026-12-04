@@ -7,9 +7,7 @@ public class Main {
         Player first = new Player();
         first.setName("Jogador 1");
 
-        Player second = new Player(
-
-        );
+        Player second = new Player();
         second.setName("Jogador 2");
 
         Game game = new Game();

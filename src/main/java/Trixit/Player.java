@@ -16,10 +16,6 @@ public class Player {
         this.score = score;
     }
 
-    public Player() {
-
-    }
-
     //region Getters e Setters
     public String getName() {
         return name;

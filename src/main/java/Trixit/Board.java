@@ -1,6 +1,7 @@
 package Trixit;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 
 public class Board {
     private int size;
@@ -47,7 +48,6 @@ public class Board {
                 new NormalTile(7, false, 7, ".", "Beco sem saída")
         );
         size = tile.size();
-
     }
 
     public Tile getTileAt(int position) {
@@ -56,44 +56,5 @@ public class Board {
 
     public List<Integer> getNeighbours(int position) {
         return connections.getOrDefault(position, List.of());
-    }
-
-    //Tentar ligar duas casas nos dois sentidos
-    private void connect(Map<Integer, List<Integer>> map, int a, int b)
-    {
-        map.computeIfAbsent(a, k->new ArrayList<>()).add(b);
-        map.computeIfAbsent(a, k->new ArrayList<>()).add(a);
-
-    }
-
-    //Para não atravessar paredes
-    //Se o jogador estiver a um passo da vitória, obriga-o a obter o número necessário para ganhar
-    public Set<Integer> getPossibleSteps(int from, int steps)
-    {
-        Set<Integer> visited= new HashSet<>();
-        List<Integer> line= List.of(from);
-
-        for(int i= 0; i<steps; i++)
-        {
-            int distance= i+1;
-            List<Integer> next= new ArrayList<>();
-            for(int pos: line)
-            {
-                for(int n: getNeighbours(pos))
-                {
-                    boolean isExit= getTileAt(n) instanceof ExitTile;
-                    if(isExit && distance!=steps) {
-                        continue;
-                    }
-                        if(visited.add(n))
-                        {
-                            next.add(n);
-                        }
-                    }
-                }
-            line=next;
-        }
-        visited.remove(from);
-                return visited;
     }
 }
