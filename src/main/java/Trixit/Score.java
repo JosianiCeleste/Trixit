@@ -21,4 +21,9 @@ public class Score {
         this.maxHistorialScore = maxHistorialScore;
     }
     //endregion
+
+    public void addPoints(int points) {
+        currentPoints += points;
+        maxHistorialScore = Math.max(maxHistorialScore, currentPoints);
+    }
 }

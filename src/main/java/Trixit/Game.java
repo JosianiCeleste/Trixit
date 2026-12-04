@@ -1,6 +1,10 @@
 package Trixit;
 
 import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Map;
+import java.util.Queue;
+import java.util.TreeMap;
 
 public class Game {
     private Board board;
@@ -59,4 +63,98 @@ public class Game {
         this.finished = finished;
     }
     //endregion
+
+
+    private int rollResult;
+    private Player winner;
+
+    public void start(Player first, Player second) {
+        board = new Board();
+        dice = new Dice();
+        player = List.of(first, second);
+
+        for (Player participant : player) {
+            participant.setPosition(0);
+            participant.getHand().clear();
+            participant.getScore().setCurrentPoints(0);
+        }
+
+        currentPlayer = first;
+        finished = false;
+        winner = null;
+        rollResult = 0;
+    }
+
+    public int rollDice() {
+        if (finished || rollResult != 0) {
+            throw new IllegalStateException("Já não podes lançar o dado neste turno.");
+        }
+
+        rollResult = dice.roll();
+        return rollResult;
+    }
+
+    public List<Integer> getAvailableMoves() {
+        if (finished || rollResult == 0) {
+            return List.of();
+        }
+
+        int start = currentPlayer.getPosition();
+        Map<Integer, Integer> distances = new TreeMap<>();
+        Queue<Integer> pending = new ArrayDeque<>();
+
+        distances.put(start, 0);
+        pending.add(start);
+
+        while (!pending.isEmpty()) {
+            int position = pending.remove();
+            int distance = distances.get(position);
+
+            if (distance == rollResult || board.getTileAt(position) instanceof ExitTile) {
+                continue;
+            }
+
+            for (int neighbour : board.getNeighbours(position)) {
+                if (!distances.containsKey(neighbour)) {
+                    distances.put(neighbour, distance + 1);
+                    pending.add(neighbour);
+                }
+            }
+        }
+
+        distances.remove(start);
+        return List.copyOf(distances.keySet());
+    }
+
+    public boolean moveTo(int destination) {
+        if (!getAvailableMoves().contains(destination)) {
+            return false;
+        }
+
+        currentPlayer.setPosition(destination);
+        rollResult = 0;
+
+        Tile landedTile = board.getTileAt(destination);
+        Score score = currentPlayer.getScore();
+
+        if (landedTile instanceof ExitTile) {
+            score.addPoints(50);
+            winner = currentPlayer;
+            finished = true;
+            return true;
+        }
+
+        if (landedTile instanceof StarTile) {
+            score.addPoints(10);
+        } else if (landedTile instanceof TrapTile) {
+            score.addPoints(-5);
+        }
+
+        currentPlayer = currentPlayer == player.get(0) ? player.get(1) : player.get(0);
+        return true;
+    }
+
+    public Player getWinner() {
+        return winner;
+    }
 }

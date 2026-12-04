@@ -1,12 +1,13 @@
 package Trixit;
 
 import java.util.List;
+import java.util.ArrayList;
 
 public class Player {
     private String name;
     private int position;
-    private List<Card>hand;
-    private Score score;
+    private List<Card> hand = new ArrayList<>();
+    private Score score = new Score();
 
     //region Getters e Setters
     public String getName() {
