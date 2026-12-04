@@ -5,4 +5,5 @@ public class StartTile extends Tile{
     {
         super(id, activated, position, symbol, label);
     }
+
 }
