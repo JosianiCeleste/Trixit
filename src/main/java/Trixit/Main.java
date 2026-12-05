@@ -10,6 +10,7 @@ public class Main {
         Player second = new Player(
 
         );
+
         second.setName("Jogador 2");
 
         Game game = new Game();
