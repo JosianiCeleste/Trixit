@@ -1,9 +1,22 @@
 package Trixit;
 
-public class StartTile extends Tile{
-    public StartTile(int id, boolean activated, int position, String symbol, String label)
-    {
-        super(id, activated, position, symbol, label);
+public class StartTile extends Tile {
+    public StartTile(int row, int column) {
+        super(row, column);
     }
 
+    @Override
+    public String getSymbol() {
+        return "S";
+    }
+
+    @Override
+    public String getLabel() {
+        return "Entrada";
+    }
+
+    @Override
+    public void activateEffect(Player player, Game game) {
+        // A entrada não altera o estado do jogador.
+    }
 }

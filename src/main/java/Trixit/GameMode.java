@@ -1,6 +1,6 @@
 package Trixit;
 
 public enum GameMode {
-    TWOPLAYRES,
-    AGAINST_COMPUTER;
-  }
+    TWO_PLAYERS,
+    AGAINST_COMPUTER
+}

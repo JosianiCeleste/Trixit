@@ -1,7 +1,22 @@
 package Trixit;
 
 public class TrapTile extends Tile {
-    public TrapTile(int id, boolean activated, int position, String symbol, String label) {
-        super(id, activated, position, symbol, label);
+    public TrapTile(int row, int column) {
+        super(row, column);
+    }
+
+    @Override
+    public String getSymbol() {
+        return "!";
+    }
+
+    @Override
+    public String getLabel() {
+        return "Armadilha";
+    }
+
+    @Override
+    public void activateEffect(Player player, Game game) {
+        player.getScore().subtract(5);
     }
 }

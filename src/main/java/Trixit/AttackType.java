@@ -1,10 +1,11 @@
 package Trixit;
 
 public enum AttackType {
-    RETREAT("Retreat", "Move back two spaces."),
-    SKIP("Lose a turn", "You lose your next turn."),
-    BLOCK("Blocked", "You'll have to find another way through."),
-    STEAL("Steal points", "You lost five points.");
+    RETREAT("Recuo", "O adversário recua até duas casas."),
+    SKIP("Perder a vez", "O adversário perde o próximo turno."),
+    BLOCK("Bloqueio", "Bloqueia uma passagem no próximo turno do adversário."),
+    STEAL("Roubo", "O adversário perde 5 pontos.");
+
     private final String name;
     private final String description;
 
@@ -13,7 +14,6 @@ public enum AttackType {
         this.description = description;
     }
 
-    //region Getters
     public String getName() {
         return name;
     }
@@ -21,5 +21,4 @@ public enum AttackType {
     public String getDescription() {
         return description;
     }
-    //endregion
 }

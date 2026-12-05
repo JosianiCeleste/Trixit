@@ -1,33 +1,25 @@
 package Trixit;
 
 public class DifficultyLevel {
-    private String name;
-    private int requiredPoints;
-    private int boardSize;
+    private final int unlockPoints;
+    private final int rows;
+    private final int columns;
 
-    //region Getters e Setters
-    public String getName() {
-        return name;
+    public DifficultyLevel(int unlockPoints, int rows, int columns) {
+        this.unlockPoints = unlockPoints;
+        this.rows = rows;
+        this.columns = columns;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public int getUnlockPoints() {
+        return unlockPoints;
     }
 
-    public int getRequiredPoints() {
-        return requiredPoints;
+    public int getRows() {
+        return rows;
     }
 
-    public void setRequiredPoints(int requiredPoints) {
-        this.requiredPoints = requiredPoints;
+    public int getColumns() {
+        return columns;
     }
-
-    public int getBoardSize() {
-        return boardSize;
-    }
-
-    public void setBoardSize(int boardSize) {
-        this.boardSize = boardSize;
-    }
-    //endregion
 }

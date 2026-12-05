@@ -1,20 +1,17 @@
 package Trixit;
 
 public class Score {
-    private int currentPoints;
+    private int matchTotal;
 
-    //region Getters e Setters
-    public int getCurrentPoints() {
-        return currentPoints;
+    public int getMatchTotal() {
+        return matchTotal;
     }
 
-    public void setCurrentPoints(int currentPoints) {
-        this.currentPoints = currentPoints;
+    public void add(int points) {
+        matchTotal += points;
     }
-    //endregion
 
-    public void addPoints(int points) {
-        currentPoints += points;
-        maxHistorialScore = Math.max(maxHistorialScore, currentPoints);
+    public void subtract(int points) {
+        matchTotal -= points;
     }
 }

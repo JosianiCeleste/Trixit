@@ -1,69 +1,25 @@
 package Trixit;
 
 public abstract class Tile {
-    private int id;
-    private boolean activated;
-    private int position;
-    private String symbol;
-    private String label;
+    private final int row;
+    private final int column;
 
-    public Tile(int id, boolean activated, int position, String symbol, String label) {
-        this.id = id;
-        this.activated = activated;
-        this.position = position;
-        this.symbol = symbol;
-        this.label = label;
-    }
-    private final boolean [] open= new boolean[6];
-    public boolean isOpen(int direction)
-    {
-        return open[direction];
+    protected Tile(int row, int column) {
+        this.row = row;
+        this.column = column;
     }
 
-    public void setOpen(int direction, boolean value)
-    {
-        open[direction]=value;
+    public int getRow() {
+        return row;
     }
 
-    //region Getters e Setters
-    public int getId() {
-        return id;
+    public int getColumn() {
+        return column;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
+    public abstract String getSymbol();
 
-    public boolean isActivated() {
-        return activated;
-    }
+    public abstract String getLabel();
 
-    public void setActivated(boolean activated) {
-        this.activated = activated;
-    }
-
-    public int getPosition() {
-        return position;
-    }
-
-    public void setPosition(int position) {
-        this.position = position;
-    }
-
-    public String getSymbol() {
-        return symbol;
-    }
-
-    public void setSymbol(String symbol) {
-        this.symbol = symbol;
-    }
-
-    public String getLabel() {
-        return label;
-    }
-
-    public void setLabel(String label) {
-        this.label = label;
-    }
-    //endregion
+    public abstract void activateEffect(Player player, Game game);
 }
