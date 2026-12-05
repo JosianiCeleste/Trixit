@@ -8,6 +8,7 @@ public class Player {
     private int position;
     private List<Card> hand = new ArrayList<>();
     private Score score = new Score();
+    public static final int MAX_CARDS = 3;
 
     public Player(String name, int position, List<Card> hand, Score score) {
         this.name = name;
@@ -18,6 +19,14 @@ public class Player {
 
     public Player() {
 
+    }
+
+      public boolean addCard(Card card) {
+        if (hand.size() >= MAX_CARDS) {
+            return false;
+        }
+        hand.add(card);
+        return true;
     }
 
     //region Getters e Setters

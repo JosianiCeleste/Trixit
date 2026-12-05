@@ -108,12 +108,12 @@ public class Game {
             return true;
         }
 
-        if (landedTile instanceof StarTile) {
-            score.addPoints(10);
-        } else if (landedTile instanceof TrapTile) {
-            score.addPoints(-5);
-        }
-
+//        if (landedTile instanceof StarTile) {
+//            score.addPoints(10);
+//        } else if (landedTile instanceof TrapTile) {
+//            score.addPoints(-5);
+//        }
+        landedTile.activateEffect(currentPlayer);
         switchPlayer();
         return true;
     }

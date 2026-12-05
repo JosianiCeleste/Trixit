@@ -23,11 +23,11 @@ public class Board {
                 new StarTile(1, false, 1, "★", "Estrela"),
                 new TrapTile(2, false, 2, "!", "Armadilha"),
                 new NormalTile(3, false, 3, ".", "Casa 3"),
-                new NormalTile(4, false, 4, ".", "Casa 4"),
-                new NormalTile(5, false, 5, ".", "Casa 5"),
+                new AttackTile(4, false, 4, "?", "Ataque"),
+                new HelpTile(5, false, 5, "*", "Ajuda"),
                 new ExitTile(6, false, 6, "E", "Saída"),
                 new NormalTile(7, false, 7, ".", "Beco sem saída")
-        );
+                );
         size = tile.size();
 
     }

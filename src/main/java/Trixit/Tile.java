@@ -1,5 +1,8 @@
 package Trixit;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public abstract class Tile {
     private int id;
     private boolean activated;
@@ -23,7 +26,18 @@ public abstract class Tile {
     public void setOpen(int direction, boolean value)
     {
         open[direction]=value;
+
     }
+    private final Set<Player> activatedBy = new HashSet<>();
+
+    //Efeito das casas
+    public void activateEffect(Player player) {
+        if (activatedBy.add(player))
+        {
+            applyEffect(player);
+        }
+    }
+    protected void applyEffect(Player player) { }
 
     //region Getters e Setters
     public int getId() {

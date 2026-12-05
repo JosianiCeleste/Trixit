@@ -10,7 +10,6 @@ public class Main {
         Player second = new Player(
 
         );
-
         second.setName("Jogador 2");
 
         Game game = new Game();
@@ -18,6 +17,7 @@ public class Main {
 
         System.out.println("TRIXIT");
         System.out.println("Entrada: 0 | Saída: 6 | Beco sem saída: 7");
+
 
         try (Scanner scanner = new Scanner(System.in)) {
             while (!game.isFinished()) {
@@ -53,6 +53,10 @@ public class Main {
                             Tile landedTile = game.getBoard().getTileAt(destination);
                             System.out.println(current.getName() + " chegou a: " + landedTile.getLabel());
                             System.out.println("Pontuação: " + current.getScore().getCurrentPoints());
+                            System.out.println("Cartas: ");
+                            for (Card card : current.getHand()) {
+                                System.out.println(" - " + card.getName() + ": " + card.getDescription());
+                            }
                         } else {
                             System.out.println("Escolhe uma casa da lista de destinos.");
                         }
