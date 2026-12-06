@@ -1,6 +1,7 @@
 package Trixit;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import javafx.geometry.Insets;
@@ -45,6 +46,7 @@ public class MazeView extends GridPane {
     /** Cor utilizada nos elementos gráficos de destaque. */
     private static final Color INK = Color.web("#332246");
 
+
     /**
      * Constrói a representação gráfica do labirinto, com base no estado
      * atual do jogo.
@@ -53,7 +55,13 @@ public class MazeView extends GridPane {
      * @param availableMoves lista das casas para as quais o jogador atual pode mover-se
      * @param onMove ação executada quando o utilizador seleciona uma casa
      */
+
     public MazeView(Game game, List<Tile> availableMoves, Consumer<Tile> onMove) {
+        this(game, availableMoves, onMove, Map.of());
+    }
+    /** shownPositions desenha um peão noutra casa que serve de animação. */
+    public MazeView(Game game, List<Tile> availableMoves, Consumer<Tile> onMove,
+                    Map<Player, Tile> shownPositions) {
         Board board = game.getBoard();
         List<Tile> tiles = board.getTiles();
 
@@ -83,10 +91,11 @@ public class MazeView extends GridPane {
 
         for (Tile tile : tiles) {
             Button button = createTileButton(
-                    game, tile, availableMoves.contains(tile), onMove);
+                    game, tile, availableMoves.contains(tile), onMove, shownPositions);
             button.relocate(left(tile) + 3, top(tile) + 3);
             boardPane.getChildren().add(button);
         }
+
 
         StackPane frame = new StackPane(boardPane);
         frame.setPadding(new Insets(7));
@@ -261,14 +270,15 @@ public class MazeView extends GridPane {
      * Cria o botão gráfico correspondente a uma casa do labirinto,
      * incluindo a sua identificação, elementos visuais e jogadores presentes.
      *
-     * @param game estado atual do jogo
-     * @param tile casa representada pelo botão
-     * @param available indica se a casa está disponível para movimento
-     * @param onMove ação executada quando a casa é selecionada
+     * @param game           estado atual do jogo
+     * @param tile           casa representada pelo botão
+     * @param available      indica se a casa está disponível para movimento
+     * @param onMove         ação executada quando a casa é selecionada
+     * @param shownPositions
      * @return botão configurado para representar a casa
      */
     private Button createTileButton(Game game, Tile tile, boolean available,
-                                    Consumer<Tile> onMove) {
+                                    Consumer<Tile> onMove, Map<Player, Tile> shownPositions) {
         int size = STEP - 6;
         Button button = new Button();
         button.setMinSize(size, size);
@@ -317,7 +327,8 @@ public class MazeView extends GridPane {
         List<Player> players = game.getPlayers();
 
         for (int index = 0; index < players.size(); index++) {
-            if (players.get(index).getPosition() == tile) {
+            Player player = players.get(index);
+            if (shownPositions.getOrDefault(player, player.getPosition()) == tile) {
                 pieces.getChildren().add(piece(index));
             }
         }

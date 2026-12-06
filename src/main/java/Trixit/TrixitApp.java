@@ -2,6 +2,7 @@ package Trixit;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
@@ -65,6 +66,9 @@ public class TrixitApp extends Application {
     /** Animação utilizada durante o lançamento do dado. */
     private Timeline diceAnimation;
 
+    /** Animação utilizada durante o movimento do peão. */
+    private Timeline moveAnimation;
+
     /** Temporizador utilizado para atrasar as ações do computador. */
     private PauseTransition computerDelay;
 
@@ -73,6 +77,8 @@ public class TrixitApp extends Application {
 
     /** Mensagem informativa apresentada durante a partida. */
     private String message = "";
+
+
 
     /**
      * Inicializa a aplicação JavaFX, configura a janela principal
@@ -97,6 +103,10 @@ public class TrixitApp extends Application {
         if (diceAnimation != null) {
             diceAnimation.stop();
             diceAnimation = null;
+        }
+        if (moveAnimation != null) {
+            moveAnimation.stop();
+            moveAnimation = null;
         }
         if (computerDelay != null) {
             computerDelay.stop();
@@ -151,14 +161,16 @@ public class TrixitApp extends Application {
                         "Podes jogar uma carta guardada antes de lançares o dado. "
                                 + "Depois escolhe uma das casas assinaladas a violeta.", "#dcc5ff"),
                 ruleRow("E", "Saída com número exato",
-                        "Se estiveres a 2 casas da saída, precisas de tirar 2 no dado.", "#b2f3dd"),
+                        "Se estiveres a 2 casas da saída, precisas de tirar 2 no dado. \n" +
+                                " A carta de Avanço extra também conta como número exato para sáida.", "#b2f3dd"),
                 ruleRow("★", "Pontuação",
                         "Uma estrela dá 10 pontos, uma armadilha tira 5 "
                                 + "e chegar à saída dá 50.", "#ffe29a"),
                 ruleRow("*", "Cartas",
                         "A carta com * é de Ajuda e a carta com ? é de Ataque. "
                                 + "Podes jogar logo a carta ou guardá-la. "
-                                + "Podes ter até 3 cartas na mão.", "#ffd0e1"),
+                                + "Podes ter até 3 cartas na mão. Com a mão cheia troca uma carta ou recusa a nova.\n"
+                                ,"#ffd0e1"),
                 ruleRow("↑", "Como desbloquear os níveis",
                         "Os pontos de cada partida juntam-se ao teu total individual.\n"
                                 + "Nível Médio: " + Game.MEDIUM_UNLOCK_POINTS + " pontos acumulados.\n"
@@ -268,7 +280,7 @@ public class TrixitApp extends Application {
     }
 
     /**
-     * Atualiza a ‘interface’ gráfica de acordo com o estado atual do jogo.
+     * Atualiza a ‘interface’ gráfica conforme o estado atual do jogo.
      * Apresenta o tabuleiro, a pontuação, as cartas e os controlos
      * disponíveis, tendo em conta o jogador que está a jogar.
      */
@@ -493,11 +505,39 @@ public class TrixitApp extends Application {
             preview.getChildren().addAll(play, save);
 
             if (handIsFull) {
-                preview.getChildren().add(wrapped("Mão cheia · 3/3"));
+                preview.getChildren().add(wrapped(
+                        "Mão cheia · " + Player.MAX_CARDS + "/" + Player.MAX_CARDS
+                                + ". Troca uma das tuas cartas por esta ou recusa-a."));
+
+                for (Card owned : game.getCurrentPlayer().getHand()) {
+                    Button swap = menuChoice("Trocar por: " + owned.getName(),
+                            SECONDARY, SECONDARY_HOVER, () -> swapRevealed(owned));
+                    swap.setTooltip(new Tooltip(owned.getDescription()));
+                    preview.getChildren().add(swap);
+                }
+
+
+                preview.getChildren().add(menuChoice("Recusar carta",
+                        "#583046", "#713950", this::discardRevealed));
             }
         }
 
         return side;
+    }
+
+    /** Métodos que permitem trocar ou descartar cartas*/
+    private void swapRevealed(Card owned) {
+        if (game.swapRevealedCard(owned)) {
+            message = "Trocaste " + owned.getName() + " pela carta nova.";
+            render();
+        }
+    }
+
+    private void discardRevealed() {
+        if (game.discardRevealedCard()) {
+            message = "Carta recusada.";
+            render();
+        }
     }
 
     /**
