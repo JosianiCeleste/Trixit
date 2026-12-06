@@ -154,8 +154,10 @@ public class Game {
         Map<Tile, List<Tile>> paths = board.pathsFrom(
                 current.getPosition(), current, activeTurn.getMovesRemaining());
 
+        // A saída exige o número exato no dado, incluindo os 2 ‘steps’ da carta avanço se for usada.
         List<Tile> exitPath = paths.get(board.getExitTile());
-        if (exitPath != null && exitPath.size() != dieValue) {
+        if (exitPath != null && exitPath.size() != dieValue
+                && exitPath.size() != activeTurn.getMovesRemaining()) {
             paths.remove(board.getExitTile());
         }
 
@@ -166,6 +168,11 @@ public class Game {
         return List.copyOf(availablePaths().keySet());
     }
 
+    /** Caminhar casa a casa até ao destino, ou lista vazia se o destino for inválido.*/
+    public List<Tile> getPathTo(Tile destination) {
+        List<Tile> path = availablePaths().get(destination);
+        return path == null ? List.of() : List.copyOf(path);
+    }
     /** Move o jogador para a casa escolhida. */
     public boolean move(Tile destination) {
         List<Tile> path = availablePaths().get(destination);
@@ -200,6 +207,31 @@ public class Game {
             return false;
         }
 
+        revealedCard = null;
+        finishMovement();
+        return true;
+    }
+
+    /** O jogador recusa a carta revelada (não a guarda nem a joga). */
+    public boolean discardRevealedCard() {
+        if (revealedCard == null) {
+            return false;
+        }
+
+        revealedCard = null;
+        finishMovement();
+        return true;
+    }
+
+    /** Descarta uma carta para ficar com a carta revelada. */
+    public boolean swapRevealedCard(Card replaced) {
+        Player current = getCurrentPlayer();
+
+        if (revealedCard == null || !current.removeCard(replaced)) {
+            return false;
+        }
+
+        current.receiveCard(revealedCard);
         revealedCard = null;
         finishMovement();
         return true;

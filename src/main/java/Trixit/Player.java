@@ -141,12 +141,22 @@ public class Player {
     }
 
     /**
+     * Indica se este jogador já ativou o efeito de uma casa no nível atual.
+
+     * @param tile casa a verificar
+     * @return {@code true} se o jogador já ativou o efeito dessa casa
+     */
+    boolean hasActivated(Tile tile) {
+        return activatedTiles.contains(tile);
+    }
+    /**
      * Regista a ativação de uma casa pelo jogador.
      *
      * @param tile casa cuja ativação será registada
      * @return true se a casa ainda não tinha sido ativada;
      *         false se já constava do conjunto de casas ativadas
      */
+
     boolean activate(Tile tile) {
         return activatedTiles.add(tile);
     }
