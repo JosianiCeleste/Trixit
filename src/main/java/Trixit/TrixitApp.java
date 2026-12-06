@@ -80,6 +80,12 @@ public class TrixitApp extends Application {
     /** Mensagem informativa apresentada durante a partida. */
     private String message = "";
 
+    /** Nome do primeiro jogador. */
+    private String firstPlayerName;
+
+    /** Nome do segundo jogador ou do computador. */
+    private String secondPlayerName;
+
 
 
     /**
@@ -117,7 +123,6 @@ public class TrixitApp extends Application {
 
         game = null;
 
-
         Label icon = text("◆", 28);
         icon.setAlignment(Pos.CENTER);
         icon.setPrefSize(66, 66);
@@ -130,16 +135,98 @@ public class TrixitApp extends Application {
         title.setStyle(title.getStyle() + "-fx-font-weight: bold;");
 
         Button solo = menuChoice("Contra o computador", PURPLE, PURPLE_HOVER,
-                () -> showRules(GameMode.AGAINST_COMPUTER));
-        Button local = menuChoice("Dois jogadores", SECONDARY, SECONDARY_HOVER,
-                () -> showRules(GameMode.TWO_PLAYERS));
+                () -> showPlayerNames(GameMode.AGAINST_COMPUTER));
 
-        VBox panel = new VBox(16, icon, title, text("Escolhe como queres jogar", 15),
-                solo, local);
+        Button local = menuChoice("Dois jogadores", SECONDARY, SECONDARY_HOVER,
+                () -> showPlayerNames(GameMode.TWO_PLAYERS));
+
+        VBox panel = new VBox(16, icon, title,
+                text("Escolhe como queres jogar", 15), solo, local);
+
         panel.setAlignment(Pos.CENTER);
         panel.setPadding(new Insets(36, 44, 36, 44));
-        show(centeredPanel(panel, 420));
 
+        show(centeredPanel(panel, 420));
+    }
+
+    /**
+     * Apresenta uma caixa para introduzir os nomes dos jogadores
+     * antes de iniciar uma nova partida.
+
+     * No modo contra o computador, solicita apenas o nome do jogador.
+     * No modo de dois jogadores, solicita os nomes de ambos.
+     *
+     * @param mode modalidade de jogo selecionada
+     */
+    private void showPlayerNames(GameMode mode) {
+
+        Label title = text("Jogadores", 24);
+
+        TextField firstName = new TextField();
+        firstName.setPromptText("Nome do primeiro jogador");
+        firstName.setPrefWidth(220);
+        firstName.setMaxWidth(220);
+
+        TextField secondName = new TextField();
+        secondName.setPromptText("Nome do segundo jogador");
+        secondName.setPrefWidth(220);
+        secondName.setMaxWidth(220);
+
+        Label errorMessage = text("", 13);
+        errorMessage.setStyle("-fx-text-fill: #ff6b6b;");
+
+        Button play = menuChoice("Continuar", PURPLE, PURPLE_HOVER, () -> {
+
+            String name1 = firstName.getText().trim();
+
+            String name2 = mode == GameMode.TWO_PLAYERS
+                    ? secondName.getText().trim()
+                    : "Computador";
+
+            if (name1.isBlank()) {
+                errorMessage.setText("Introduz o nome do primeiro jogador.");
+                return;
+            }
+
+            if (mode == GameMode.TWO_PLAYERS && name2.isBlank()) {
+                errorMessage.setText("Introduz o nome do segundo jogador.");
+                return;
+            }
+
+            firstPlayerName = name1;
+            secondPlayerName = name2;
+
+            showRules(mode);
+        });
+
+        Button back = menuChoice("Voltar", PURPLE, PURPLE_HOVER,
+                this::showMenu);
+
+        VBox panel = new VBox(15);
+
+        panel.getChildren().add(title);
+        panel.getChildren().add(firstName);
+
+        if (mode == GameMode.TWO_PLAYERS) {
+            panel.getChildren().add(secondName);
+        }
+
+        HBox buttons = new HBox(12, back, play);
+        buttons.setAlignment(Pos.CENTER);
+
+        back.setPrefWidth(100);
+        back.setMaxWidth(100);
+        back.setMinHeight(32);
+
+        play.setPrefWidth(120);
+        play.setMaxWidth(120);
+        play.setMinHeight(32);
+
+        panel.getChildren().add(buttons);
+
+        panel.setAlignment(Pos.CENTER);
+
+        show(centeredPanel(panel, 420));
     }
 
     /**
@@ -171,7 +258,7 @@ public class TrixitApp extends Application {
                         "Uma estrela dá 10 pontos, uma armadilha tira 5 "
                                 + "e chegar à saída dá 50.", "#ffe29a"),
                 ruleRow("*", "Cartas",
-                        "A carta com * é de Ajuda e a carta com ? é de Ataque. "
+                        "A carta com * é de Ajuda e a carta com ⚔ é de Ataque. "
                                 + "Podes jogar logo a carta ou guardá-la. "
                                 + "Podes ter até 3 cartas na mão. Com a mão cheia troca uma carta ou recusa a nova.\n"
                                 ,"#ffd0e1"),
@@ -196,9 +283,11 @@ public class TrixitApp extends Application {
                 "-fx-background: #211730; -fx-background-color: transparent; -fx-padding: 0;"
         );
 
-        Button back = menuChoice("Voltar ao menu", SECONDARY, SECONDARY_HOVER, this::showMenu);
-        Button play = menuChoice("Continuar", PURPLE, PURPLE_HOVER,
-                () -> showPlayerNames(mode));        HBox.setHgrow(back, Priority.ALWAYS);
+        Button back = menuChoice("Voltar aos nomes", SECONDARY, SECONDARY_HOVER,
+                () -> showPlayerNames(mode));
+
+        Button play = menuChoice("Começar partida", PURPLE, PURPLE_HOVER,
+                () -> startGame(mode, firstPlayerName, secondPlayerName));     HBox.setHgrow(back, Priority.ALWAYS);
         HBox.setHgrow(play, Priority.ALWAYS);
 
         HBox buttons = new HBox(10, back, play);
@@ -212,76 +301,6 @@ public class TrixitApp extends Application {
         StackPane page = new StackPane(panel);
         page.setPadding(new Insets(18));
         show(page);
-    }
-
-    /**
-     * Apresenta uma caixa para introduzir os nomes dos jogadores
-     * antes de iniciar uma nova partida.
-     *
-     * No modo contra o computador, solicita apenas o nome do jogador.
-     * No modo de dois jogadores, solicita os nomes de ambos.
-     *
-     * @param mode modalidade de jogo selecionada
-     */
-    private void showPlayerNames(GameMode mode) {
-
-        Label title = text("Jogadores", 24);
-
-        TextField firstName = new TextField();
-        firstName.setPromptText("Nome do primeiro jogador");
-        firstName.setPrefWidth(220);
-        firstName.setMaxWidth(220);
-
-        TextField secondName = new TextField();
-        secondName.setPromptText("Nome do segundo jogador");
-        secondName.setPrefWidth(220);
-        secondName.setMaxWidth(220);
-
-        Label errorMessage = text("", 13);
-        errorMessage.setStyle("-fx-text-fill: #ff6b6b;");
-
-
-        Button play = menuChoice("Continuar", PURPLE, PURPLE_HOVER, () -> {
-
-            try {
-                String name1 = firstName.getText().trim();
-
-                String name2 = mode == GameMode.TWO_PLAYERS
-                        ? secondName.getText().trim()
-                        : "Computador";
-
-                startGame(mode, name1, name2);
-
-            } catch (IllegalArgumentException e) {
-                errorMessage.setText(e.getMessage());
-            }
-        });
-        play.setPrefWidth(90);
-        play.setMaxWidth(90);
-        play.setPrefHeight(5);
-
-        Button back = menuChoice("Voltar", PURPLE, PURPLE_HOVER,
-                () -> showRules(mode));
-        back.setPrefWidth(85);
-        back.setMaxWidth(85);
-        back.setPrefHeight(5);
-
-        VBox panel = new VBox(15);
-
-        panel.getChildren().add(title);
-        panel.getChildren().add(firstName);
-
-        if (mode == GameMode.TWO_PLAYERS) {
-            panel.getChildren().add(secondName);
-        }
-
-        panel.getChildren().add(errorMessage);
-        panel.getChildren().add(play);
-        panel.getChildren().add(back);
-
-        panel.setAlignment(Pos.CENTER);
-
-        show(centeredPanel(panel, 420));
     }
 
     /**
@@ -483,7 +502,7 @@ public class TrixitApp extends Application {
                 boolean help = card instanceof HelpCard;
 
                 Button play = menuChoice(
-                        (help ? "*  " : "?  ") + card.getName(),
+                        (help ? "*  " : "⚔  ") + card.getName(),
                         help ? "#26584d" : "#64314b",
                         help ? "#337465" : "#80415f",
                         () -> playCard(card));
@@ -527,7 +546,7 @@ public class TrixitApp extends Application {
 
         HBox decks = new HBox(12,
                 deck("*", "AJUDA", "#b2f3dd", "#205649"),
-                deck("?", "ATAQUE", "#ffd0e1", "#713050"));
+                deck("⚔", "ATAQUE", "#ffd0e1", "#713050"));
         decks.setAlignment(Pos.CENTER);
         side.getChildren().addAll(text("Cartas", 19), decks);
 
@@ -555,7 +574,7 @@ public class TrixitApp extends Application {
                     text("★  Estrela", 13),
                     text("△  Armadilha", 13),
                     text("*  Casa de ajuda", 13),
-                    text("?  Casa de ataque", 13));
+                    text("⚔  Casa de ataque", 13));
             legend.setPadding(new Insets(12));
             legend.setStyle("-fx-background-color: #302241; -fx-background-radius: 12;");
             side.getChildren().add(legend);
@@ -667,7 +686,7 @@ public class TrixitApp extends Application {
         String accent = help ? "#b2f3dd" : "#ffd0e1";
         String background = help ? "#203e3a" : "#442437";
 
-        Label type = text(help ? "*  AJUDA" : "?  ATAQUE", 11);
+        Label type = text(help ? "*  AJUDA" : "⚔  ATAQUE", 11);
         type.setStyle(type.getStyle()
                 + "-fx-text-fill: " + accent + "; -fx-font-weight: bold;");
 
@@ -786,7 +805,7 @@ public class TrixitApp extends Application {
 
     /**
      * Tenta movimentar o jogador atual para a casa selecionada.
-     * Se o movimento for válido, atualiza a mensagem e a interface.
+     * Se o movimento for válido, atualiza a mensagem e a ‘interface’.
      *
      * @param destination casa de destino selecionada
      */
@@ -799,7 +818,7 @@ public class TrixitApp extends Application {
 
     /**
      * Permite ao jogador passar o turno, caso essa ação esteja disponível,
-     * atualizando o estado da partida e a interface.
+     * atualizando o estado da partida e a ‘interface’.
      */
     private void passTurn() {
         if (game.canPass()) {

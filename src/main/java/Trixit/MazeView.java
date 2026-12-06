@@ -371,7 +371,8 @@ public class MazeView extends GridPane {
         graphics.setFont(Font.font("System", FontWeight.BOLD, 18));
         graphics.setTextAlign(TextAlignment.CENTER);
         graphics.setTextBaseline(VPos.CENTER);
-        graphics.fillText(help ? "*" : "?", 14, 12.5);
+        graphics.setFont(Font.font("System", FontWeight.BOLD, 18));
+        graphics.fillText(help ? "*" : "⚔", 14, 12.5);
 
         return canvas;
     }
