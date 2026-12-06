@@ -1,5 +1,6 @@
 package Trixit;
 
+import Trixit.Controller.TrixitApp;
 import javafx.application.Application;
 
 /** Classe principal responsável por iniciar a aplicação. */
