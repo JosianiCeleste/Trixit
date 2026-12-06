@@ -23,7 +23,6 @@ public class Game {
     private final Set<Player> shields = new HashSet<>();
 
     private Board board;
-    private Dice dice;
     private DifficultyLevel level;
     private Turn activeTurn;
     private Player winner;
@@ -64,21 +63,8 @@ public class Game {
         activeTurn = new Turn(players.get(0));
     }
 
-    //region Getters e Setters
     public Board getBoard() {
         return board;
-    }
-
-    public void setBoard(Board board) {
-        this.board = board;
-    }
-
-    public Dice getDice() {
-        return dice;
-    }
-
-    public void setDice(Dice dice) {
-        this.dice = dice;
     }
 
     public DifficultyLevel getLevel() {

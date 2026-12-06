@@ -16,7 +16,7 @@ public class NormalTile extends Tile {
     }
 
     @Override
-    public void activateEffect(Player player, Game game) {
+    protected void applyEffect(Player player, Game game) {
         // O corredor não altera o estado do jogador.
     }
 }

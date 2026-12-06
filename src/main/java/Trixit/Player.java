@@ -6,53 +6,31 @@ import java.util.List;
 import java.util.Set;
 
 public class Player {
-    private  String name;
+    public static final int MAX_CARDS = 3;
+
+    private final String name;
     private Tile position;
     private final List<Card> hand = new ArrayList<>();
     private Score score = new Score();
-    public static final int MAX_CARDS = 3;
     private final ScoreRecord scoreRecord = new ScoreRecord();
     private boolean skipNextTurn;
     private final List<Tile> path = new ArrayList<>();
     private final Set<Tile> activatedTiles = new HashSet<>();
 
     public Player(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Please add a valid name");
+        }
         this.name = name;
     }
 
-    public Player() {
-
-    }
-
-      public boolean addCard(Card card) {
-        if (hand.size() >= MAX_CARDS) {
-            return false;
-        }
-        hand.add(card);
-        return true;
-    }
-
-    //region Getters e Setters
     public String getName() {
         return name;
     }
+
     public Tile getPosition() {
         return position;
     }
-
-    public void setName(String name) {
-        if(name==null)
-        {
-            throw new IllegalArgumentException("Please add a valid name");
-        }
-        else{
-            this.name = name;
-        }
-    }
-
-
-
-
 
     public Score getScore() {
         return score;
@@ -67,7 +45,7 @@ public class Player {
     }
 
     public boolean receiveCard(Card card) {
-        if (card == null || hand.size() >= 3) {
+        if (card == null || hand.size() >= MAX_CARDS) {
             return false;
         }
         hand.add(card);

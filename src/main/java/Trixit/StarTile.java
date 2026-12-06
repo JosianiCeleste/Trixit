@@ -16,14 +16,7 @@ public class StarTile extends Tile {
     }
 
     @Override
-    public void activateEffect(Player player, Game game) {
-        if (player.activate(this)) {
-            player.getScore().add(10);
-        }
-    }
-
-    @Override
-    protected void applyEffect(Player player) {
-        player.getScore().addPoints(10);
+    protected void applyEffect(Player player, Game game) {
+        player.getScore().add(10);
     }
 }

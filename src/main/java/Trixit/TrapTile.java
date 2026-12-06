@@ -16,12 +16,7 @@ public class TrapTile extends Tile {
     }
 
     @Override
-    public void activateEffect(Player player, Game game) {
+    protected void applyEffect(Player player, Game game) {
         player.getScore().subtract(5);
-    }
-
-    @Override
-    protected void applyEffect(Player player) {
-        player.getScore().addPoints(-5);
     }
 }

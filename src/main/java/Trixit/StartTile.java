@@ -16,7 +16,7 @@ public class StartTile extends Tile {
     }
 
     @Override
-    public void activateEffect(Player player, Game game) {
+    protected void applyEffect(Player player, Game game) {
         // A entrada não altera o estado do jogador.
     }
 }

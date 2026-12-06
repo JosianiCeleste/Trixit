@@ -1,16 +1,9 @@
 package Trixit;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 public class HelpTile extends Tile {
     public HelpTile(int row, int column) {
         super(row, column);
     }
-    @Override
-    protected void applyEffect(Player player) {
-        player.addCard(HelpCard.random());
-    }
-}
 
     @Override
     public String getSymbol() {
@@ -23,9 +16,7 @@ public class HelpTile extends Tile {
     }
 
     @Override
-    public void activateEffect(Player player, Game game) {
-        HelpType[] types = HelpType.values();
-        int index = ThreadLocalRandom.current().nextInt(types.length);
-        game.reveal(new HelpCard(types[index]));
+    protected void applyEffect(Player player, Game game) {
+        game.reveal(HelpCard.random());
     }
 }

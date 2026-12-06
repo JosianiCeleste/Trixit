@@ -1,11 +1,19 @@
 package Trixit;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class AttackCard extends Card {
     private final AttackType type;
 
     public AttackCard(AttackType type) {
         super(type.getName(), type.getDescription());
         this.type = type;
+    }
+
+    /** Carta de ataque de um tipo sorteado. Novos valores do enum passam a poder sair sozinhos. */
+    public static AttackCard random() {
+        AttackType[] types = AttackType.values();
+        return new AttackCard(types[ThreadLocalRandom.current().nextInt(types.length)]);
     }
 
     public AttackType getType() {

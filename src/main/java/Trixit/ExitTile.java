@@ -1,15 +1,9 @@
 package Trixit;
 
-public class ExitTile extends Tile{
-    public ExitTile(int id, boolean activated, int position, String symbol, String label) {
-        super(id, activated, position, symbol, label);
+public class ExitTile extends Tile {
+    public ExitTile(int row, int column) {
+        super(row, column);
     }
-
-    @Override
-    protected void applyEffect(Player player) {
-        player.getScore().addPoints(50);
-    }
-}
 
     @Override
     public String getSymbol() {
@@ -22,7 +16,7 @@ public class ExitTile extends Tile{
     }
 
     @Override
-    public void activateEffect(Player player, Game game) {
+    protected void applyEffect(Player player, Game game) {
         game.finishAtExit(player);
     }
 }
