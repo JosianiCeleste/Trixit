@@ -26,6 +26,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.control.TextField;
 
+
 /**
  * Classe principal da aplicação Trixit, responsável por iniciar
  * e gerir a ‘interface’ gráfica desenvolvida com JavaFX.
@@ -223,59 +224,62 @@ public class TrixitApp extends Application {
      * @param mode modalidade de jogo selecionada
      */
     private void showPlayerNames(GameMode mode) {
-        Label title = text("Identificação dos jogadores", 25);
-        title.setStyle(title.getStyle() + "-fx-font-weight: bold;");
 
-        Label firstLabel = text("Nome do Jogador 1", 14);
+        Label title = text("Jogadores", 24);
+
         TextField firstName = new TextField();
-        firstName.setPromptText("Introduz o teu nome");
+        firstName.setPromptText("Nome do primeiro jogador");
+        firstName.setPrefWidth(220);
+        firstName.setMaxWidth(220);
 
-        VBox firstField = new VBox(6, firstLabel, firstName);
+        TextField secondName = new TextField();
+        secondName.setPromptText("Nome do segundo jogador");
+        secondName.setPrefWidth(220);
+        secondName.setMaxWidth(220);
 
-        VBox panel;
+        Label errorMessage = text("", 13);
+        errorMessage.setStyle("-fx-text-fill: #ff6b6b;");
 
-        if (mode == GameMode.TWO_PLAYERS) {
-            Label secondLabel = text("Nome do Jogador 2", 14);
-            TextField secondName = new TextField();
-            secondName.setPromptText("Introduz o nome do segundo jogador");
 
-            VBox secondField = new VBox(6, secondLabel, secondName);
+        Button play = menuChoice("Continuar", PURPLE, PURPLE_HOVER, () -> {
 
-            panel = new VBox(16, title, firstField, secondField);
-
-            Button start = menuChoice("Começar partida", PURPLE, PURPLE_HOVER, () -> {
+            try {
                 String name1 = firstName.getText().trim();
-                String name2 = secondName.getText().trim();
+
+                String name2 = mode == GameMode.TWO_PLAYERS
+                        ? secondName.getText().trim()
+                        : "Computador";
 
                 startGame(mode, name1, name2);
-            });
 
-            panel.getChildren().add(start);
+            } catch (IllegalArgumentException e) {
+                errorMessage.setText(e.getMessage());
+            }
+        });
+        play.setPrefWidth(90);
+        play.setMaxWidth(90);
+        play.setPrefHeight(5);
 
-        } else {
-            panel = new VBox(16, title, firstField);
+        Button back = menuChoice("Voltar", PURPLE, PURPLE_HOVER,
+                () -> showRules(mode));
+        back.setPrefWidth(85);
+        back.setMaxWidth(85);
+        back.setPrefHeight(5);
 
-            Button start = menuChoice("Começar partida", PURPLE, PURPLE_HOVER, () -> {
-                String name1 = firstName.getText().trim();
+        VBox panel = new VBox(15);
 
-                if (name1.isBlank()) {
-                    message = "Introduz o teu nome.";
-                    return;
-                }
+        panel.getChildren().add(title);
+        panel.getChildren().add(firstName);
 
-                startGame(mode, name1, "Computador");
-            });
-
-            panel.getChildren().add(start);
+        if (mode == GameMode.TWO_PLAYERS) {
+            panel.getChildren().add(secondName);
         }
 
-
-        Button back = menuChoice("Voltar", SECONDARY, SECONDARY_HOVER,
-                () -> showRules(mode));
-
+        panel.getChildren().add(errorMessage);
+        panel.getChildren().add(play);
         panel.getChildren().add(back);
+
         panel.setAlignment(Pos.CENTER);
-        panel.setPadding(new Insets(30));
 
         show(centeredPanel(panel, 420));
     }
