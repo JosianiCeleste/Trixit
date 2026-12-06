@@ -10,3 +10,19 @@ public class ExitTile extends Tile{
         player.getScore().addPoints(50);
     }
 }
+
+    @Override
+    public String getSymbol() {
+        return "E";
+    }
+
+    @Override
+    public String getLabel() {
+        return "Saída";
+    }
+
+    @Override
+    public void activateEffect(Player player, Game game) {
+        game.finishAtExit(player);
+    }
+}

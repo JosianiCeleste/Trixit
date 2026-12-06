@@ -1,125 +1,67 @@
 package Trixit;
 
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
-import java.util.ArrayDeque;
 import java.util.Map;
-import java.util.Queue;
-import java.util.TreeMap;
+import java.util.Set;
 
 public class Game {
+    public static final int MEDIUM_UNLOCK_POINTS = 110;
+    public static final int HARD_UNLOCK_POINTS = 260;
+
+    private static final List<DifficultyLevel> LEVELS = List.of(
+            new DifficultyLevel(0, 3, 5),
+            new DifficultyLevel(MEDIUM_UNLOCK_POINTS, 4, 6),
+            new DifficultyLevel(HARD_UNLOCK_POINTS, 5, 7)
+    );
+
+    private final Dice dice = new Dice();
+    private final List<Player> players;
+    private final Set<Player> advance = new HashSet<>();
+    private final Set<Player> reroll = new HashSet<>();
+    private final Set<Player> shields = new HashSet<>();
+
     private Board board;
     private Dice dice;
     private DifficultyLevel level;
-    private List<Player>player;
-    private Player currentPlayer;
-    private boolean finished;
-    private GameMode gameMode;
-
-    private int rollResult;
+    private Turn activeTurn;
     private Player winner;
+    private int levelNumber;
+    private int dieValue;
+    private Card revealedCard;
+    private AttackCard pendingAttack;
 
-    public void start(Player first, Player second) {
-        board = new Board();
-        dice = new Dice();
-        player = List.of(first, second);
-
-        for (Player participant : player) {
-            participant.setPosition(0);
-            participant.getHand().clear();
-            participant.getScore().setCurrentPoints(0);
+    public Game(Player first, Player second) {
+        if (first == second) {
+            throw new IllegalArgumentException("Escolhe dois jogadores diferentes.");
         }
+        players = List.of(first, second);
+    }
 
-        currentPlayer = first;
-        finished = false;
+    public void startGame() {
+        startLevel(1);
+    }
+
+    private void startLevel(int number) {
+        levelNumber = number;
+        level = LEVELS.get(number - 1);
+        board = new Board(level);
+
+        advance.clear();
+        reroll.clear();
+        shields.clear();
+
         winner = null;
-        rollResult = 0;
-    }
+        revealedCard = null;
+        pendingAttack = null;
+        dieValue = 0;
 
-    public int rollDice() {
-        if (finished || rollResult != 0) {
-            throw new IllegalStateException("Já não podes lançar o dado neste turno.");
+        for (Player player : players) {
+            player.startLevel(board.getStartTile());
         }
 
-        rollResult = dice.roll();
-        return rollResult;
-    }
-
-    public List<Integer> getAvailableMoves() {
-        if (finished || rollResult == 0) {
-            return List.of();
-        }
-
-        int start = currentPlayer.getPosition();
-        Map<Integer, Integer> distances = new TreeMap<>();
-        Queue<Integer> pending = new ArrayDeque<>();
-
-        distances.put(start, 0);
-        pending.add(start);
-
-        while (!pending.isEmpty()) {
-            int position = pending.remove();
-            int distance = distances.get(position);
-
-            if (distance == rollResult || board.getTileAt(position) instanceof ExitTile) {
-                continue;
-            }
-
-            for (int neighbour : board.getNeighbours(position)) {
-                if (!distances.containsKey(neighbour)) {
-                    distances.put(neighbour, distance + 1);
-                    pending.add(neighbour);
-                }
-            }
-        }
-
-        distances.remove(start);
-
-        // a saída só conta se o dado for exatamente a distância
-        distances.entrySet().removeIf(e ->
-                board.getTileAt(e.getKey()) instanceof ExitTile && e.getValue() != rollResult);
-
-
-        return List.copyOf(distances.keySet());
-    }
-    public void skipTurn() {
-        rollResult = 0;
-        switchPlayer();
-    }
-
-    private void switchPlayer() {
-        currentPlayer = currentPlayer == player.get(0) ? player.get(1) : player.get(0);
-    }
-
-    public boolean moveTo(int destination) {
-        if (!getAvailableMoves().contains(destination)) {
-            return false;
-        }
-
-        currentPlayer.setPosition(destination);
-        rollResult = 0;
-
-        Tile landedTile = board.getTileAt(destination);
-        Score score = currentPlayer.getScore();
-
-        if (landedTile instanceof ExitTile) {
-            score.addPoints(50);
-            winner = currentPlayer;
-            finished = true;
-            return true;
-        }
-
-//        if (landedTile instanceof StarTile) {
-//            score.addPoints(10);
-//        } else if (landedTile instanceof TrapTile) {
-//            score.addPoints(-5);
-//        }
-        landedTile.activateEffect(currentPlayer);
-        switchPlayer();
-        return true;
-    }
-
-    public Player getWinner() {
-        return winner;
+        activeTurn = new Turn(players.get(0));
     }
 
     //region Getters e Setters
@@ -143,33 +85,294 @@ public class Game {
         return level;
     }
 
-    public void setLevel(DifficultyLevel level) {
-        this.level = level;
+    public int getLevelNumber() {
+        return levelNumber;
     }
 
-    public List<Player> getPlayer() {
-        return player;
+    public List<Player> getPlayers() {
+        return players;
     }
 
-    public void setPlayer(List<Player> player) {
-        this.player = player;
+    public Turn getActiveTurn() {
+        return activeTurn;
     }
 
     public Player getCurrentPlayer() {
-        return currentPlayer;
+        return activeTurn.getCurrentPlayer();
     }
 
-    public void setCurrentPlayer(Player currentPlayer) {
-        this.currentPlayer = currentPlayer;
+    public Player getOpponent() {
+        return players.get(0) == getCurrentPlayer() ? players.get(1) : players.get(0);
+    }
+
+    public Player getWinner() {
+        return winner;
+    }
+
+    public Card getRevealedCard() {
+        return revealedCard;
+    }
+
+    public AttackCard getPendingAttack() {
+        return pendingAttack;
     }
 
     public boolean isFinished() {
-        return finished;
+        return winner != null;
     }
 
-    public void setFinished(boolean finished) {
-        this.finished = finished;
+    public boolean canRoll() {
+        return activeTurn != null
+                && !activeTurn.isDiceRolled()
+                && !getCurrentPlayer().isSkipping()
+                && revealedCard == null
+                && pendingAttack == null;
     }
-    //endregion
+
+    public int rollDice() {
+        if (!canRoll()) {
+            throw new IllegalStateException("Não podes lançar o dado agora.");
+        }
+
+        Player current = getCurrentPlayer();
+        dieValue = dice.roll();
+
+        if (reroll.remove(current)) {
+            dieValue = dice.roll();
+        }
+
+        int bonus = advance.remove(current) ? 2 : 0;
+        activeTurn.roll(dieValue + bonus);
+        return dieValue;
+    }
+
+    private Map<Tile, List<Tile>> availablePaths() {
+        if (activeTurn == null || activeTurn.getMovesRemaining() == 0
+                || pendingAttack != null || revealedCard != null) {
+            return Map.of();
+        }
+
+        Player current = getCurrentPlayer();
+        Map<Tile, List<Tile>> paths = board.pathsFrom(
+                current.getPosition(), current, activeTurn.getMovesRemaining());
+
+        List<Tile> exitPath = paths.get(board.getExitTile());
+        if (exitPath != null && exitPath.size() != dieValue) {
+            paths.remove(board.getExitTile());
+        }
+
+        return paths;
+    }
+
+    public List<Tile> getAvailableMoves() {
+        return List.copyOf(availablePaths().keySet());
+    }
+
+    public boolean move(Tile destination) {
+        List<Tile> path = availablePaths().get(destination);
+        if (path == null) {
+            return false;
+        }
+
+        Player current = getCurrentPlayer();
+        current.walk(path);
+        activeTurn.spendMovement();
+        destination.activateEffect(current, this);
+        finishMovement();
+        return true;
+    }
+
+    public void finishMovement() {
+        if (activeTurn != null && activeTurn.isDiceRolled()
+                && activeTurn.getMovesRemaining() == 0
+                && revealedCard == null && pendingAttack == null) {
+            endTurn();
+        }
+    }
+
+    void reveal(Card card) {
+        revealedCard = card;
+    }
+
+    public boolean saveRevealedCard() {
+        if (revealedCard == null || !getCurrentPlayer().receiveCard(revealedCard)) {
+            return false;
+        }
+
+        revealedCard = null;
+        finishMovement();
+        return true;
+    }
+
+    public boolean canUseSavedCard() {
+        return canRoll() && !activeTurn.isVoluntaryCardUsed();
+    }
+
+    public boolean useCard(Card card) {
+        if (card == null || activeTurn == null || pendingAttack != null) {
+            return false;
+        }
+
+        if (card == revealedCard) {
+            revealedCard = null;
+        } else {
+            if (!canUseSavedCard() || !getCurrentPlayer().removeCard(card)) {
+                return false;
+            }
+            activeTurn.useVoluntaryCard();
+        }
+
+        if (card instanceof AttackCard attack) {
+            pendingAttack = attack;
+        } else {
+            card.executeEffect(getCurrentPlayer(), getOpponent(), this);
+            finishMovement();
+        }
+
+        return true;
+    }
+
+    public void respondToAttack(HelpCard protection) {
+        if (pendingAttack == null) {
+            return;
+        }
+
+        Player opponent = getOpponent();
+
+        if (protection != null && (protection.getType() != HelpType.SHIELD
+                || !opponent.getHand().contains(protection))) {
+            throw new IllegalArgumentException("Escolhe um escudo guardado pelo adversário.");
+        }
+
+        if (!shields.remove(opponent)) {
+            if (protection != null && opponent.removeCard(protection)) {
+                opponent.getScore().add(10);
+            } else {
+                pendingAttack.executeEffect(getCurrentPlayer(), opponent, this);
+            }
+        }
+
+        pendingAttack = null;
+        finishMovement();
+    }
+
+    public HelpCard findDefensiveCard() {
+        if (pendingAttack == null || shields.contains(getOpponent())) {
+            return null;
+        }
+
+        for (Card card : getOpponent().getHand()) {
+            if (card instanceof HelpCard help && help.getType() == HelpType.SHIELD) {
+                return help;
+            }
+        }
+
+        return null;
+    }
+
+    void addAdvance(Player player) {
+        advance.add(player);
+    }
+
+    void addReroll(Player player) {
+        reroll.add(player);
+    }
+
+    void armShield(Player player) {
+        shields.add(player);
+    }
+
+    void blockPassageFor(Player player) {
+        Tile origin = player.getPosition();
+        Tile target = board.getNeighbours(origin).stream()
+                .filter(tile -> board.canMove(origin, tile, player))
+                .min(Comparator.comparingInt(tile -> distanceToExit(tile, null)))
+                .orElse(null);
+
+        if (target != null) {
+            board.blockPassage(origin, target, player);
+        }
+    }
+
+    public int distanceToExit(Tile tile, Player player) {
+        if (tile == board.getExitTile()) {
+            return 0;
+        }
+
+        List<Tile> path = board.pathsFrom(tile, player, board.getTiles().size())
+                .get(board.getExitTile());
+
+        return path == null ? Integer.MAX_VALUE : path.size();
+    }
+
+    public boolean canPass() {
+        return activeTurn != null && revealedCard == null && pendingAttack == null
+                && (getCurrentPlayer().isSkipping()
+                || activeTurn.isDiceRolled() && getAvailableMoves().isEmpty());
+    }
+
+    public void endTurn() {
+        if (activeTurn == null || revealedCard != null || pendingAttack != null
+                || (!activeTurn.isDiceRolled() && !getCurrentPlayer().isSkipping())) {
+            return;
+        }
+
+        Player next = getOpponent();
+        board.clearBlock(getCurrentPlayer());
+        getCurrentPlayer().setSkipNextTurn(false);
+        activeTurn = new Turn(next);
+    }
+
+    void finishAtExit(Player player) {
+        player.getScore().add(50);
+        finishGame(player);
+    }
+
+    private void finishGame(Player winner) {
+        this.winner = winner;
+
+        for (Player player : players) {
+            player.getScoreRecord().recordMatch(player.getScore());
+        }
+
+        activeTurn = null;
+    }
+
+    public DifficultyLevel getNextLevel() {
+        return levelNumber > 0 && levelNumber < LEVELS.size()
+                ? LEVELS.get(levelNumber) : null;
+    }
+
+    public boolean canAdvanceLevel(Player player) {
+        DifficultyLevel next = getNextLevel();
+
+        return isFinished() && next != null
+                && players.contains(player)
+                && player.getScoreRecord().getHighestCumulativeScore()
+                >= next.getUnlockPoints();
+    }
+
+    public boolean canAdvanceLevel() {
+        return players.stream()
+                .filter(player -> !(player instanceof ComputerPlayer))
+                .anyMatch(this::canAdvanceLevel);
+    }
+
+    public boolean advanceLevel() {
+        if (!canAdvanceLevel()) {
+            return false;
+        }
+
+        startLevel(levelNumber + 1);
+        return true;
+    }
+
+    public boolean replayLevel() {
+        if (!isFinished()) {
+            return false;
+        }
+
+        startLevel(levelNumber);
+        return true;
+    }
 }
-

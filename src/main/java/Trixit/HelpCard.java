@@ -1,26 +1,28 @@
 package Trixit;
-import java.util.Random;
-public class HelpCard extends Card{
-   private HelpType type;
-    public HelpCard(String name, String description, HelpType type) {
-        super(name, description);
-        this.type=type;
+
+public class HelpCard extends Card {
+    private final HelpType type;
+
+    public HelpCard(HelpType type) {
+        super(type.getName(), type.getDescription());
+        this.type = type;
     }
 
-    private static final Random RANDOM = new Random();
-    public static HelpCard random() {
-        HelpType[] types = HelpType.values();
-        HelpType type = types[RANDOM.nextInt(types.length)];
-        return new HelpCard(type.getName(), type.getDescription(), type);
-    }
-
-    //region Getters e Setters
     public HelpType getType() {
         return type;
     }
 
-    public void setType(HelpType type) {
-        this.type = type;
+    @Override
+    public void executeEffect(Player user, Player opponent, Game game) {
+        user.getScore().add(10);
+
+        switch (type) {
+            case ADVANCE -> game.addAdvance(user);
+            case REROLL -> game.addReroll(user);
+            case SHIELD -> game.armShield(user);
+            case POINTS -> {
+                // Os 10 pontos já foram somados acima.
+            }
+        }
     }
-    //endregion
 }
