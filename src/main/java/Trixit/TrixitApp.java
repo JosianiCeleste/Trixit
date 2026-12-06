@@ -24,6 +24,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.control.TextField;
 
 /**
  * Classe principal da aplicação Trixit, responsável por iniciar
@@ -115,6 +116,7 @@ public class TrixitApp extends Application {
 
         game = null;
 
+
         Label icon = text("◆", 28);
         icon.setAlignment(Pos.CENTER);
         icon.setPrefSize(66, 66);
@@ -136,6 +138,7 @@ public class TrixitApp extends Application {
         panel.setAlignment(Pos.CENTER);
         panel.setPadding(new Insets(36, 44, 36, 44));
         show(centeredPanel(panel, 420));
+
     }
 
     /**
@@ -193,8 +196,8 @@ public class TrixitApp extends Application {
         );
 
         Button back = menuChoice("Voltar ao menu", SECONDARY, SECONDARY_HOVER, this::showMenu);
-        Button play = menuChoice("Começar partida", PURPLE, PURPLE_HOVER, () -> startGame(mode));
-        HBox.setHgrow(back, Priority.ALWAYS);
+        Button play = menuChoice("Continuar", PURPLE, PURPLE_HOVER,
+                () -> showPlayerNames(mode));        HBox.setHgrow(back, Priority.ALWAYS);
         HBox.setHgrow(play, Priority.ALWAYS);
 
         HBox buttons = new HBox(10, back, play);
@@ -208,6 +211,73 @@ public class TrixitApp extends Application {
         StackPane page = new StackPane(panel);
         page.setPadding(new Insets(18));
         show(page);
+    }
+
+    /**
+     * Apresenta uma caixa para introduzir os nomes dos jogadores
+     * antes de iniciar uma nova partida.
+     *
+     * No modo contra o computador, solicita apenas o nome do jogador.
+     * No modo de dois jogadores, solicita os nomes de ambos.
+     *
+     * @param mode modalidade de jogo selecionada
+     */
+    private void showPlayerNames(GameMode mode) {
+        Label title = text("Identificação dos jogadores", 25);
+        title.setStyle(title.getStyle() + "-fx-font-weight: bold;");
+
+        Label firstLabel = text("Nome do Jogador 1", 14);
+        TextField firstName = new TextField();
+        firstName.setPromptText("Introduz o teu nome");
+
+        VBox firstField = new VBox(6, firstLabel, firstName);
+
+        VBox panel;
+
+        if (mode == GameMode.TWO_PLAYERS) {
+            Label secondLabel = text("Nome do Jogador 2", 14);
+            TextField secondName = new TextField();
+            secondName.setPromptText("Introduz o nome do segundo jogador");
+
+            VBox secondField = new VBox(6, secondLabel, secondName);
+
+            panel = new VBox(16, title, firstField, secondField);
+
+            Button start = menuChoice("Começar partida", PURPLE, PURPLE_HOVER, () -> {
+                String name1 = firstName.getText().trim();
+                String name2 = secondName.getText().trim();
+
+                startGame(mode, name1, name2);
+            });
+
+            panel.getChildren().add(start);
+
+        } else {
+            panel = new VBox(16, title, firstField);
+
+            Button start = menuChoice("Começar partida", PURPLE, PURPLE_HOVER, () -> {
+                String name1 = firstName.getText().trim();
+
+                if (name1.isBlank()) {
+                    message = "Introduz o teu nome.";
+                    return;
+                }
+
+                startGame(mode, name1, "Computador");
+            });
+
+            panel.getChildren().add(start);
+        }
+
+
+        Button back = menuChoice("Voltar", SECONDARY, SECONDARY_HOVER,
+                () -> showRules(mode));
+
+        panel.getChildren().add(back);
+        panel.setAlignment(Pos.CENTER);
+        panel.setPadding(new Insets(30));
+
+        show(centeredPanel(panel, 420));
     }
 
     /**
@@ -251,18 +321,20 @@ public class TrixitApp extends Application {
         row.setStyle("-fx-background-color: #2d203e; -fx-background-radius: 11;");
         return row;
     }
-
     /**
-     * Cria os jogadores conforme a modalidade selecionada,
-     * inicializa uma nova partida e apresenta o respetivo ecrã.
-     *
-     * @param mode modalidade de jogo selecionada
-     */
-    private void startGame(GameMode mode) {
-        Player first = new Player("Jogador 1");
+ * Cria os jogadores com os nomes introduzidos, inicializa
+ * uma nova partida e apresenta o respetivo ecrã.
+            *
+            * @param mode modalidade de jogo selecionada
+ * @param firstName nome do primeiro jogador
+ * @param secondName nome do segundo jogador ou do computador
+ */
+    private void startGame(GameMode mode, String firstName, String secondName) {
+        Player first = new Player(firstName);
+
         Player second = mode == GameMode.AGAINST_COMPUTER
-                ? new ComputerPlayer("Computador")
-                : new Player("Jogador 2");
+                ? new ComputerPlayer(secondName)
+                : new Player(secondName);
 
         game = new Game(first, second);
         game.startGame();

@@ -45,9 +45,11 @@ public class Player {
      * @throws IllegalArgumentException se o nome for null ou estiver vazio
      */
     public Player(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Please add a valid name");
+        if (name == null || name.isBlank() || name.matches("\\d+")) {
+            throw new IllegalArgumentException("Adicione um nome válido"
+            );
         }
+
         this.name = name;
     }
 

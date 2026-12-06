@@ -1,6 +1,5 @@
 package Trixit;
 
-/** Classes importadas */
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
