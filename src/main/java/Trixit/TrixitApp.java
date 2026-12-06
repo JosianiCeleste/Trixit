@@ -24,26 +24,62 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Classe principal da aplicação Trixit, responsável por iniciar
+ * e gerir a ‘interface’ gráfica desenvolvida com JavaFX.
+ * <p>
+ * Controla a apresentação dos menus, das regras, do tabuleiro,
+ * das cartas e dos resultados, bem como a interação entre o utilizador
+ * e a lógica do jogo. Gere também as animações do dado e as ações
+ * automáticas do computador.
+ */
 public class TrixitApp extends Application {
+    /** Símbolos utilizados para representar as seis faces do dado. */
     private static final String[] FACES = {"⚀", "⚁", "⚂", "⚃", "⚄", "⚅"};
+
+    /** Cor principal dos botões da ‘interface’. */
     private static final String PURPLE = "#743bd2";
+
+    /** Cor dos botões principais quando o cursor passa sobre eles. */
     private static final String PURPLE_HOVER = "#864deb";
+
+    /** Cor secundária dos botões da ‘interface’. */
     private static final String SECONDARY = "#3b2b52";
+
+    /** Cor dos botões secundários quando o cursor passa sobre eles. */
     private static final String SECONDARY_HOVER = "#4d386b";
 
+    /** Estilo visual aplicado aos painéis principais da aplicação. */
     private static final String PANEL_STYLE =
             "-fx-background-color: #211730;"
                     + "-fx-background-radius: 24;"
                     + "-fx-border-color: #513969;"
                     + "-fx-border-radius: 24;";
 
+    /** Janela principal da aplicação. */
     private Stage stage;
+
+    /** Instância do jogo atualmente em execução. */
     private Game game;
+
+    /** Animação utilizada durante o lançamento do dado. */
     private Timeline diceAnimation;
+
+    /** Temporizador utilizado para atrasar as ações do computador. */
     private PauseTransition computerDelay;
+
+    /** Símbolo atualmente apresentado na face do dado. */
     private String dieFace = FACES[0];
+
+    /** Mensagem informativa apresentada durante a partida. */
     private String message = "";
 
+    /**
+     * Inicializa a aplicação JavaFX, configura a janela principal
+     * e apresenta o menu inicial.
+     *
+     * @param primaryStage janela principal disponibilizada pelo JavaFX
+     */
     @Override
     public void start(Stage primaryStage) {
         stage = primaryStage;
@@ -52,6 +88,11 @@ public class TrixitApp extends Application {
         stage.show();
     }
 
+    /**
+     * Apresenta o menu inicial e permite escolher a modalidade de jogo.
+     * Interrompe eventuais animações ou temporizadores ativos e reinicia
+     * a referência à partida atual.
+     */
     private void showMenu() {
         if (diceAnimation != null) {
             diceAnimation.stop();
@@ -87,6 +128,12 @@ public class TrixitApp extends Application {
         show(centeredPanel(panel, 420));
     }
 
+    /**
+     * Apresenta as regras do jogo e a modalidade selecionada,
+     * permitindo regressar ao menu ou iniciar uma nova partida.
+     *
+     * @param mode modalidade de jogo escolhida
+     */
     private void showRules(GameMode mode) {
         String modeName = mode == GameMode.AGAINST_COMPUTER
                 ? "Contra o computador" : "Dois jogadores";
@@ -151,6 +198,16 @@ public class TrixitApp extends Application {
         show(page);
     }
 
+    /**
+     * Cria uma linha gráfica para apresentar uma regra do jogo,
+     * incluindo um símbolo, um título e uma descrição.
+     *
+     * @param symbol símbolo identificativo da regra
+     * @param heading título da regra
+     * @param description descrição da regra
+     * @param accent cor de destaque dos elementos gráficos
+     * @return componente gráfico que representa a regra
+     */
     private HBox ruleRow(String symbol, String heading, String description, String accent) {
         Label icon = text(symbol, 17);
         icon.setAlignment(Pos.CENTER);
@@ -183,6 +240,12 @@ public class TrixitApp extends Application {
         return row;
     }
 
+    /**
+     * Cria os jogadores conforme a modalidade selecionada,
+     * inicializa uma nova partida e apresenta o respetivo ecrã.
+     *
+     * @param mode modalidade de jogo selecionada
+     */
     private void startGame(GameMode mode) {
         Player first = new Player("Jogador 1");
         Player second = mode == GameMode.AGAINST_COMPUTER
@@ -194,12 +257,21 @@ public class TrixitApp extends Application {
         showNewMatch();
     }
 
+    /**
+     * Prepara a apresentação de uma nova partida, reiniciando
+     * a face do dado e as mensagens informativas.
+     */
     private void showNewMatch() {
         dieFace = FACES[0];
         message = "";
         render();
     }
 
+    /**
+     * Atualiza a ‘interface’ gráfica de acordo com o estado atual do jogo.
+     * Apresenta o tabuleiro, a pontuação, as cartas e os controlos
+     * disponíveis, tendo em conta o jogador que está a jogar.
+     */
     private void render() {
         if (game.isFinished()) {
             showResult();
@@ -271,6 +343,11 @@ public class TrixitApp extends Application {
         }
     }
 
+    /**
+     * Cria o painel que apresenta a pontuação atual dos dois jogadores.
+     *
+     * @return painel com as pontuações dos jogadores
+     */
     private HBox scorePanel() {
         HBox scores = new HBox(8,
                 scoreBadge(game.getPlayers().get(0), "#dcc5ff", "#42305e"),
@@ -279,6 +356,14 @@ public class TrixitApp extends Application {
         return scores;
     }
 
+    /**
+     * Cria uma etiqueta gráfica com o nome e a pontuação de um jogador.
+     *
+     * @param player jogador cuja pontuação será apresentada
+     * @param color cor do texto
+     * @param background cor de fundo da etiqueta
+     * @return etiqueta com a informação do jogador
+     */
     private Label scoreBadge(Player player, String color, String background) {
         Label badge = text(
                 player.getName() + "  ·  " + player.getScore().getMatchTotal() + " pts", 13);
@@ -291,6 +376,14 @@ public class TrixitApp extends Application {
         return badge;
     }
 
+    /**
+     * Cria o painel que apresenta as cartas guardadas pelo jogador
+     * e os controlos disponíveis para a sua utilização.
+     *
+     * @param current jogador cuja mão será apresentada
+     * @param computerTurn indica se é a vez do computador
+     * @return painel com as cartas e as opções do turno
+     */
     private HBox handPanel(Player current, boolean computerTurn) {
         HBox hand = new HBox(8, text("Mão " + current.getHand().size() + "/3", 14));
         hand.setAlignment(Pos.CENTER_LEFT);
@@ -327,6 +420,13 @@ public class TrixitApp extends Application {
         return hand;
     }
 
+    /**
+     * Constrói o painel lateral da interface, apresentando os tipos
+     * de cartas, a legenda das casas e, quando aplicável, os detalhes
+     * da carta revelada ou do ataque pendente.
+     *
+     * @return painel lateral da partida
+     */
     private VBox sidePanel() {
         VBox side = new VBox(12);
         side.setPadding(new Insets(15));
@@ -400,6 +500,16 @@ public class TrixitApp extends Application {
         return side;
     }
 
+    /**
+     * Cria uma representação gráfica de um baralho de cartas,
+     * identificando o seu tipo por um símbolo e de um título.
+     *
+     * @param symbol símbolo identificativo do baralho
+     * @param title título apresentado
+     * @param accent cor de destaque
+     * @param color cor de fundo
+     * @return componente gráfico que representa o baralho
+     */
     private StackPane deck(String symbol, String title, String accent, String color) {
         Region back = new Region();
         back.setPrefSize(88, 78);
@@ -429,6 +539,13 @@ public class TrixitApp extends Application {
         return stack;
     }
 
+    /**
+     * Cria uma pré-visualização de uma carta, apresentando
+     * o seu tipo, nome e descrição.
+     *
+     * @param card carta a apresentar
+     * @return painel com os detalhes da carta
+     */
     private VBox cardPreview(Card card) {
         boolean help = card instanceof HelpCard;
         String accent = help ? "#b2f3dd" : "#ffd0e1";
@@ -453,6 +570,13 @@ public class TrixitApp extends Application {
         return preview;
     }
 
+    /**
+     * Executa automaticamente a ação adequada ao turno do computador,
+     * consoante existam cartas reveladas, possibilidade de passar
+     * o turno ou possibilidade de lançar o dado.
+     *
+     * @param die etiqueta gráfica utilizada para apresentar o dado
+     */
     private void runComputerTurn(Label die) {
         Card revealed = game.getRevealedCard();
 
@@ -465,6 +589,13 @@ public class TrixitApp extends Application {
         }
     }
 
+    /**
+     * Executa a animação do lançamento do dado e, no final,
+     * aplica o resultado ao jogo. Caso seja a vez do computador,
+     * determina também o movimento a realizar.
+     *
+     * @param die etiqueta gráfica onde são apresentadas as faces do dado
+     */
     private void animateRoll(Label die) {
         if (!game.canRoll()) {
             return;
@@ -511,6 +642,13 @@ public class TrixitApp extends Application {
         diceAnimation.play();
     }
 
+    /**
+     * Agenda a execução de uma ação após um pequeno intervalo de tempo.
+     * Antes de executar a ação, verifica se a partida e o ecrã continuam
+     * a corresponder aos que estavam ativos quando foi criado o agendamento.
+     *
+     * @param action ação a executar após o intervalo
+     */
     private void schedule(Runnable action) {
         if (computerDelay != null) {
             computerDelay.stop();
@@ -530,6 +668,12 @@ public class TrixitApp extends Application {
         computerDelay.play();
     }
 
+    /**
+     * Tenta movimentar o jogador atual para a casa selecionada.
+     * Se o movimento for válido, atualiza a mensagem e a interface.
+     *
+     * @param destination casa de destino selecionada
+     */
     private void move(Tile destination) {
         if (game.move(destination)) {
             message = destination.getLabel();
@@ -537,6 +681,10 @@ public class TrixitApp extends Application {
         }
     }
 
+    /**
+     * Permite ao jogador passar o turno, caso essa ação esteja disponível,
+     * atualizando o estado da partida e a interface.
+     */
     private void passTurn() {
         if (game.canPass()) {
             message = game.getCurrentPlayer().getName() + " passou o turno.";
@@ -545,6 +693,13 @@ public class TrixitApp extends Application {
         }
     }
 
+    /**
+     * Tenta utilizar uma carta durante a partida.
+     * Se a utilização for bem-sucedida, apresenta uma mensagem
+     * e atualiza a ‘interface’.
+     *
+     * @param card carta que o jogador pretende utilizar
+     */
     private void playCard(Card card) {
         if (game.useCard(card)) {
             message = "Carta jogada: " + card.getName();
@@ -552,12 +707,24 @@ public class TrixitApp extends Application {
         }
     }
 
+    /**
+     * Processa a resposta a um ataque, permitindo utilizar uma carta
+     * de defesa ou aceitar o efeito do ataque.
+     *
+     * @param shield carta de defesa utilizada; null caso o ataque
+     *               seja aceite sem utilizar uma defesa
+     */
     private void answerAttack(HelpCard shield) {
         game.respondToAttack(shield);
         message = shield == null ? "Ataque resolvido." : "Ataque bloqueado pelo escudo.";
         render();
     }
 
+    /**
+     * Apresenta o ecrã final da partida, identificando o vencedor,
+     * mostrando as pontuações acumuladas e disponibilizando as opções
+     * de avançar de nível, repetir o nível ou regressar ao menu.
+     */
     private void showResult() {
         Player winner = game.getWinner();
         DifficultyLevel next = game.getNextLevel();
@@ -613,6 +780,14 @@ public class TrixitApp extends Application {
         show(centeredPanel(result, 520));
     }
 
+    /**
+     * Cria um painel centralizado com uma largura máxima definida,
+     * aplicando o estilo visual comum aos painéis da aplicação.
+     *
+     * @param panel painel que será apresentado
+     * @param width largura máxima do painel
+     * @return componente que contém o painel centralizado
+     */
     private StackPane centeredPanel(VBox panel, double width) {
         panel.setMaxWidth(width);
         panel.setMaxHeight(Region.USE_PREF_SIZE);
@@ -623,18 +798,42 @@ public class TrixitApp extends Application {
         return screen;
     }
 
+    /**
+     * Cria uma etiqueta de texto com o conteúdo e o tamanho indicados,
+     * aplicando o estilo visual padrão da aplicação.
+     *
+     * @param value texto a apresentar
+     * @param size tamanho da letra
+     * @return etiqueta gráfica configurada
+     */
     private Label text(String value, int size) {
         Label label = new Label(value);
         label.setStyle("-fx-text-fill: #f5eaff; -fx-font-size: " + size + ";");
         return label;
     }
 
+    /**
+     * Cria uma etiqueta de texto com quebra automática de linha.
+     *
+     * @param value texto a apresentar
+     * @return etiqueta configurada para ajustar o texto à largura disponível
+     */
     private Label wrapped(String value) {
         Label label = text(value, 13);
         label.setWrapText(true);
         return label;
     }
 
+    /**
+     * Cria um botão com o título, as cores e a ação especificados,
+     * incluindo os efeitos visuais de passagem do cursor.
+     *
+     * @param title texto apresentado no botão
+     * @param color cor de fundo do botão
+     * @param hoverColor cor de fundo quando o cursor passa sobre o botão
+     * @param action ação executada quando o botão é selecionado
+     * @return botão configurado
+     */
     private Button menuChoice(String title, String color, String hoverColor, Runnable action) {
         Button choice = new Button(title);
         choice.setMaxWidth(Double.MAX_VALUE);
@@ -657,6 +856,13 @@ public class TrixitApp extends Application {
         return choice;
     }
 
+    /**
+     * Apresenta o conteúdo indicado na janela principal da aplicação,
+     * criando uma cena caso ainda não exista ou substituindo
+     * o conteúdo da cena atual.
+     *
+     * @param root componente principal do ecrã a apresentar
+     */
     private void show(Parent root) {
         root.setStyle(
                 "-fx-background-color: linear-gradient(to bottom right, #302044, #191126, #120e1c);"
@@ -669,6 +875,12 @@ public class TrixitApp extends Application {
         }
     }
 
+    /**
+     * Método principal da aplicação, responsável por iniciar
+     * a execução do JavaFX.
+     *
+     * @param args argumentos recebidos na linha de comandos
+     */
     public static void main(String[] args) {
         launch(args);
     }

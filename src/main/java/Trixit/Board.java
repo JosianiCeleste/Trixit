@@ -1,5 +1,6 @@
 package Trixit;
 
+/** Classes importadas */
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** Representa o tabuleiro e gere as ligações entre as suas casas. */
 public class Board {
     private final List<Tile> tiles = new ArrayList<>();
     private final Map<Tile, List<Tile>> connections = new LinkedHashMap<>();
@@ -15,6 +17,7 @@ public class Board {
     private final StartTile start;
     private final ExitTile exit;
 
+    /** Cria o tabuleiro conforme o nível de dificuldade. */
     public Board(DifficultyLevel level) {
         if (level.getRows() == 5) {
             start = add(new StartTile(8, 5));
@@ -132,6 +135,8 @@ public class Board {
         });
     }
 
+
+    /** Adiciona um novo corredor ao tabuleiro. */
     private List<Tile> addCorridor(Tile origin, int[][] positions) {
         List<Tile> corridor = new ArrayList<>();
         Tile previous = origin;
@@ -157,33 +162,38 @@ public class Board {
         return corridor;
     }
 
+    /** Adiciona uma casa ao tabuleiro. */
     private <T extends Tile> T add(T tile) {
         tiles.add(tile);
         connections.put(tile, new ArrayList<>());
         return tile;
     }
-
+    /** Liga duas casas do tabuleiro. */
     private void connect(Tile first, Tile second) {
         connections.get(first).add(second);
         connections.get(second).add(first);
     }
 
+    /** Devolve a casa inicial. */
     public StartTile getStartTile() {
         return start;
     }
 
+    /** Devolve a casa de saída. */
     public ExitTile getExitTile() {
         return exit;
     }
 
+    /** Devolve a lista de casas do tabuleiro. */
     public List<Tile> getTiles() {
         return List.copyOf(tiles);
     }
 
+    /** Devolve as casas vizinhas de uma determinada casa. */
     public List<Tile> getNeighbours(Tile tile) {
         return List.copyOf(connections.getOrDefault(tile, List.of()));
     }
-
+    /** Verifica se é possível mover-se entre duas casas. */
     public boolean canMove(Tile origin, Tile destination, Player player) {
         if (!connections.getOrDefault(origin, List.of()).contains(destination)) {
             return false;
@@ -193,17 +203,18 @@ public class Board {
         return blocked == null
                 || !(blocked.contains(origin) && blocked.contains(destination));
     }
-
+    /** Bloqueia a passagem entre duas casas para um jogador. */
     public void blockPassage(Tile origin, Tile destination, Player player) {
         if (canMove(origin, destination, player)) {
             blockedPassages.put(player, List.of(origin, destination));
         }
     }
-
+    /** Remove o bloqueio de passagem de um jogador. */
     void clearBlock(Player player) {
         blockedPassages.remove(player);
     }
 
+    /** Calcula os caminhos disponíveis a partir de uma casa, até ao limite indicado. */
     Map<Tile, List<Tile>> pathsFrom(Tile origin, Player player, int limit) {
         Map<Tile, List<Tile>> paths = new LinkedHashMap<>();
         ArrayDeque<Tile> queue = new ArrayDeque<>();

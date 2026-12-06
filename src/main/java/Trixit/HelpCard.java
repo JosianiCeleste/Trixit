@@ -2,24 +2,28 @@ package Trixit;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+/** Representa uma carta de ajuda e os seus efeitos. */
 public class HelpCard extends Card {
     private final HelpType type;
 
+    /** Cria uma carta de ajuda do tipo indicado. */
     public HelpCard(HelpType type) {
         super(type.getName(), type.getDescription());
         this.type = type;
     }
 
-    /** Carta de ajuda de um tipo sorteado. Novos valores do enum passam a poder sair sozinhos. */
+    /** Gera uma carta de ajuda aleatória. */
     public static HelpCard random() {
         HelpType[] types = HelpType.values();
         return new HelpCard(types[ThreadLocalRandom.current().nextInt(types.length)]);
     }
 
+    /** Devolve o tipo da carta. */
     public HelpType getType() {
         return type;
     }
 
+    /** Aplica o efeito da carta ao jogador. */
     @Override
     public void executeEffect(Player user, Player opponent, Game game) {
         user.getScore().add(10);

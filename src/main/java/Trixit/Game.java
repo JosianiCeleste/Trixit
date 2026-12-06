@@ -1,11 +1,12 @@
 package Trixit;
-
+/** Classes importadas */
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/** Classe que gere o funcionamento, as regras e o estado atual do jogo. */
 public class Game {
     public static final int MEDIUM_UNLOCK_POINTS = 110;
     public static final int HARD_UNLOCK_POINTS = 260;
@@ -31,13 +32,14 @@ public class Game {
     private Card revealedCard;
     private AttackCard pendingAttack;
 
+    /** Cria uma partida com dois jogadores diferentes. */
     public Game(Player first, Player second) {
         if (first == second) {
             throw new IllegalArgumentException("Escolhe dois jogadores diferentes.");
         }
         players = List.of(first, second);
     }
-
+    /** Inicia o jogo. */
     public void startGame() {
         startLevel(1);
     }
@@ -63,50 +65,58 @@ public class Game {
         activeTurn = new Turn(players.get(0));
     }
 
+    /** Devolve o tabuleiro atual. */
     public Board getBoard() {
         return board;
     }
 
+    /** Devolve o nível de dificuldade atual. */
     public DifficultyLevel getLevel() {
         return level;
     }
 
+    /** Devolve o número do nível atual. */
     public int getLevelNumber() {
         return levelNumber;
     }
 
+    /** Devolve os jogadores da partida. */
     public List<Player> getPlayers() {
         return players;
     }
 
+    /** Devolve o turno atual. */
     public Turn getActiveTurn() {
         return activeTurn;
     }
-
+    /** Devolve o jogador que está a jogar. */
     public Player getCurrentPlayer() {
         return activeTurn.getCurrentPlayer();
     }
-
+    /** Devolve o oponente do jogador atual. */
     public Player getOpponent() {
         return players.get(0) == getCurrentPlayer() ? players.get(1) : players.get(0);
     }
-
+    /** Devolve o vencedor da partida. */
     public Player getWinner() {
         return winner;
     }
 
+    /** Devolve a carta atualmente revelada. */
     public Card getRevealedCard() {
         return revealedCard;
     }
 
+    /** Devolve o ataque pendente. */
     public AttackCard getPendingAttack() {
         return pendingAttack;
     }
-
+    /** Verifica se o jogo terminou. */
     public boolean isFinished() {
         return winner != null;
     }
 
+    /** Verifica se o jogador pode lançar o dado. */
     public boolean canRoll() {
         return activeTurn != null
                 && !activeTurn.isDiceRolled()
@@ -115,6 +125,7 @@ public class Game {
                 && pendingAttack == null;
     }
 
+    /** Lança o dado e aplica os possíveis bónus. */
     public int rollDice() {
         if (!canRoll()) {
             throw new IllegalStateException("Não podes lançar o dado agora.");
@@ -131,6 +142,7 @@ public class Game {
         activeTurn.roll(dieValue + bonus);
         return dieValue;
     }
+
 
     private Map<Tile, List<Tile>> availablePaths() {
         if (activeTurn == null || activeTurn.getMovesRemaining() == 0
@@ -149,11 +161,12 @@ public class Game {
 
         return paths;
     }
-
+    /** Devolve as casas para onde o jogador se pode mover. */
     public List<Tile> getAvailableMoves() {
         return List.copyOf(availablePaths().keySet());
     }
 
+    /** Move o jogador para a casa escolhida. */
     public boolean move(Tile destination) {
         List<Tile> path = availablePaths().get(destination);
         if (path == null) {
@@ -168,6 +181,7 @@ public class Game {
         return true;
     }
 
+    /** Verifica se o movimento terminou e, se necessário, termina o turno. */
     public void finishMovement() {
         if (activeTurn != null && activeTurn.isDiceRolled()
                 && activeTurn.getMovesRemaining() == 0
@@ -180,6 +194,7 @@ public class Game {
         revealedCard = card;
     }
 
+    /** Guarda a carta revelada na mão do jogador. */
     public boolean saveRevealedCard() {
         if (revealedCard == null || !getCurrentPlayer().receiveCard(revealedCard)) {
             return false;
@@ -190,10 +205,12 @@ public class Game {
         return true;
     }
 
+    /** Verifica se o jogador pode utilizar uma carta guardada. */
     public boolean canUseSavedCard() {
         return canRoll() && !activeTurn.isVoluntaryCardUsed();
     }
 
+    /** Utiliza uma carta e aplica o respetivo efeito. */
     public boolean useCard(Card card) {
         if (card == null || activeTurn == null || pendingAttack != null) {
             return false;
@@ -218,6 +235,7 @@ public class Game {
         return true;
     }
 
+    /** Processa a resposta do adversário a um ataque. */
     public void respondToAttack(HelpCard protection) {
         if (pendingAttack == null) {
             return;
@@ -242,6 +260,7 @@ public class Game {
         finishMovement();
     }
 
+    /** Procura uma carta de escudo na mão do adversário. */
     public HelpCard findDefensiveCard() {
         if (pendingAttack == null || shields.contains(getOpponent())) {
             return null;
@@ -268,6 +287,7 @@ public class Game {
         shields.add(player);
     }
 
+    /** Bloqueia uma passagem para o jogador indicado. */
     void blockPassageFor(Player player) {
         Tile origin = player.getPosition();
         Tile target = board.getNeighbours(origin).stream()
@@ -280,6 +300,7 @@ public class Game {
         }
     }
 
+    /** Calcula a distância entre uma casa e a saída. */
     public int distanceToExit(Tile tile, Player player) {
         if (tile == board.getExitTile()) {
             return 0;
@@ -291,12 +312,14 @@ public class Game {
         return path == null ? Integer.MAX_VALUE : path.size();
     }
 
+    /** Verifica se o jogador pode passar a sua vez. */
     public boolean canPass() {
         return activeTurn != null && revealedCard == null && pendingAttack == null
                 && (getCurrentPlayer().isSkipping()
                 || activeTurn.isDiceRolled() && getAvailableMoves().isEmpty());
     }
 
+    /** Termina o turno atual e passa a vez ao adversário. */
     public void endTurn() {
         if (activeTurn == null || revealedCard != null || pendingAttack != null
                 || (!activeTurn.isDiceRolled() && !getCurrentPlayer().isSkipping())) {
@@ -324,11 +347,13 @@ public class Game {
         activeTurn = null;
     }
 
+    /** Devolve o próximo nível disponível. */
     public DifficultyLevel getNextLevel() {
         return levelNumber > 0 && levelNumber < LEVELS.size()
                 ? LEVELS.get(levelNumber) : null;
     }
 
+    /** Verifica se o jogador tem pontos suficientes para avançar de nível. */
     public boolean canAdvanceLevel(Player player) {
         DifficultyLevel next = getNextLevel();
 
@@ -338,12 +363,14 @@ public class Game {
                 >= next.getUnlockPoints();
     }
 
+    /** Verifica se algum jogador humano pode avançar de nível. */
     public boolean canAdvanceLevel() {
         return players.stream()
                 .filter(player -> !(player instanceof ComputerPlayer))
                 .anyMatch(this::canAdvanceLevel);
     }
 
+    /** Avança para o nível seguinte, se estiver desbloqueado. */
     public boolean advanceLevel() {
         if (!canAdvanceLevel()) {
             return false;
@@ -353,6 +380,7 @@ public class Game {
         return true;
     }
 
+    /** Reinicia o nível atual. */
     public boolean replayLevel() {
         if (!isFinished()) {
             return false;
